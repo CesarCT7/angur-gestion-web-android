@@ -1,0 +1,32 @@
+ANGUR GESTIÓN
+Versión web administrativa
+
+En Windows, extrae todo el ZIP. Abre una terminal en la carpeta que contiene
+pom.xml. Necesitas un JDK 21 o posterior y MySQL.
+
+Para usar el JAR incluido, ejecuta
+    .\iniciar-angur.cmd --jar
+
+El puerto predeterminado es 18080. Si necesitas otro puerto local, agrega
+--port 18082. En Linux, ejecuta ./iniciar-angur.sh --jar.
+
+Si ya tienes la base administrativa en esta computadora, reutiliza de forma
+privada el archivo .env de tu instalación junto a pom.xml. También puedes
+crear uno a partir de .env.example y configurar DB_URL, DB_USER y DB_PASSWORD.
+Con un MySQL existente, usa ANGUR_USE_DOCKER=false. Si la base es de una
+versión anterior, revisa las migraciones pendientes en el README, incluida
+008-iva-cotizaciones.sql para el desglose de IVA y
+009-destinatario-cotizacion.sql para el nombre de cliente. La base local
+ya incluye ambas migraciones. Para Android arranca con --port 18082.
+
+Para una instalación nueva con MySQL propio, ejecuta
+src/main/resources/db/schema.sql una sola vez. Con Docker, el arrancador
+puede preparar MySQL y Mailpit si los puertos están disponibles. Abre /setup
+para crear el primer administrador de una base nueva.
+
+El ZIP trae código fuente, un JAR compilado, el esquema y las migraciones.
+Los datos de usuarios, productos y ventas están en MySQL. Las credenciales
+de MySQL y SMTP se configuran fuera del archivo compartido.
+El correo externo requiere configurar el proveedor SMTP.
+
+En Windows, el diagnóstico de inicio se guarda en .tmp/arranque.log.

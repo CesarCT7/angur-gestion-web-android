@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle})}"></head>
+<body class="login-page">
+<main class="login-layout">
+    <section class="login-intro" aria-labelledby="login-intro-title">
+        <p class="eyebrow">Angur Display</p>
+        <h1 id="login-intro-title">Control para trabajar con claridad.</h1>
+        <span class="gold-rule" aria-hidden="true"></span>
+        <p>Acceso seguro y simple para gestionar productos, existencias, cotizaciones y ventas.</p>
+        <div class="intro-decoration" aria-hidden="true"></div>
+    </section>
+
+    <section class="login-card" aria-labelledby="login-title">
+        <a class="login-brand" th:href="@{/login}" aria-label="Angur Gestión">
+            <img class="angur-logo angur-logo-login" th:src="@{/images/angur-marca.svg}" alt="Angur Gestión">
+        </a>
+        <h2 id="login-title">Bienvenido de nuevo</h2>
+        <p class="login-description">Ingresa tus credenciales para continuar.</p>
+
+        <div class="alert alert-danger" role="alert" th:if="${param.error}">
+            No pudimos iniciar sesión. Revisa tus credenciales y comprueba que la cuenta esté activa y el correo verificado.
+        </div>
+        <div class="alert alert-success" role="status" th:if="${param.logout}">
+            Tu sesión se cerró correctamente.
+        </div>
+        <div class="alert alert-success" role="status" th:if="${param.setup}">
+            El administrador inicial quedó creado. Ya puedes iniciar sesión.
+        </div>
+
+<div class="alert alert-warning" role="alert" th:if="${param.limited}">Has realizado varios intentos. Espera 15 minutos antes de volver a intentarlo.</div>
+<div class="alert alert-warning" role="alert" th:if="${param.expired}">Tu sesión terminó. Inicia sesión de nuevo.</div>
+<div class="alert alert-danger" role="alert" th:if="${param.unavailable}">El servicio no está disponible. Inténtalo más tarde.</div>
+<div class="alert alert-success" role="status" th:if="${param.registered}">Tu cuenta fue creada. Revisa tu correo y verifica la cuenta antes de entrar.</div>
+<div class="alert alert-success" role="status" th:if="${param.verified}">Tu correo quedó verificado. Ya puedes iniciar sesión.</div>
+<div class="alert alert-success" role="status" th:if="${param.passwordChanged}">Tu contraseña se actualizó. Inicia sesión con la nueva contraseña.</div>
+<div class="alert alert-success" role="status" th:if="${param.adminCreated}">Tu cuenta de administrador quedó creada. Ya puedes iniciar sesión.</div>
+        <form th:action="@{/login}" method="post" class="login-form">
+            <div class="mb-4">
+                <label class="form-label" for="identifier">Usuario o correo</label>
+                <input class="form-control form-control-lg" id="identifier" name="identifier" type="text"
+                       autocomplete="username" maxlength="254" required autofocus placeholder="Ingresa tu usuario o correo">
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="password">Contraseña</label>
+                <div class="password-control"><input class="form-control form-control-lg" id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required placeholder="Ingresa tu contraseña"><button class="password-toggle" type="button" data-password-toggle="password" aria-controls="password" aria-pressed="false">Mostrar</button></div>
+            </div>
+            <button class="btn btn-angur-login w-100" type="submit">Iniciar sesión</button>
+        </form>
+
+        <nav class="auth-links" aria-label="Opciones de acceso"><a th:href="@{/recuperar-acceso}">Recuperar acceso</a></nav>
+        <p class="login-footer">Primera instalación: <a th:href="@{/setup}">configurar el administrador inicial</a> (solo cuando la base no tiene cuentas).</p>
+        <p class="login-footer">Solo las cuentas administradoras pueden iniciar sesión en esta versión.</p>
+    </section>
+</main>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"
+        integrity="sha384-LQEA4IZxGP7MWId6cFA9J2oCbyFK/m+YL1/9wezU+WaoDlZ9jlukORIpanV9auoZ"
+        crossorigin="anonymous"></script>
+</body>
+</html>

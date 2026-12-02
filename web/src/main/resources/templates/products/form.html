@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle})}"></head>
+<body class="app-page">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+        <div class="content-wrap form-content">
+            <section class="page-heading">
+                <div><p class="eyebrow">Catálogo</p><h1 th:text="${formTitle}">Producto</h1><p class="page-subtitle">Los campos marcados son obligatorios.</p></div>
+                <a class="btn btn-outline-angur" th:href="@{/productos}">Volver al catálogo</a>
+            </section>
+            <div class="alert alert-danger" role="alert" th:if="${databaseError}" th:text="${databaseError}"></div>
+
+
+            <section class="panel-card product-form-panel">
+                <form th:action="${formAction}" th:object="${form}" method="post" novalidate><div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('*')}">Revisa los campos marcados antes de continuar.</div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label" for="code">Código del producto</label>
+                            <input class="form-control" id="code" th:if="${productCode != null}" th:value="${productCode}" readonly aria-describedby="code-help">
+                            <input class="form-control" id="code" th:unless="${productCode != null}" value="Se genera al guardar" readonly aria-describedby="code-help">
+                            <div class="form-text" id="code-help">Angur Gestión lo asigna automáticamente. Es único, queda ligado al historial y no se puede modificar.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Nombre <span class="required-mark">*</span></label>
+                            <input class="form-control" id="name" th:field="*{name}" maxlength="160" required>
+                            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="description">Descripción</label>
+                            <textarea class="form-control" id="description" th:field="*{description}" rows="3" maxlength="5000"></textarea>
+                            <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="cost">Costo <span class="required-mark">*</span></label>
+                            <div class="input-group"><span class="input-group-text">$</span><input class="form-control" id="cost" th:field="*{cost}" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+                            <div class="field-error" th:if="${#fields.hasErrors('cost')}" th:errors="*{cost}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="salePrice">Precio de venta <span class="required-mark">*</span></label>
+                            <div class="input-group"><span class="input-group-text">$</span><input class="form-control" id="salePrice" th:field="*{salePrice}" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+                            <div class="field-error" th:if="${#fields.hasErrors('salePrice')}" th:errors="*{salePrice}"></div>
+                        </div>
+                    </div>
+                    <div class="form-info-note"><strong>Existencias:</strong> este formulario no cambia el inventario. Registra entradas o salidas desde el módulo de inventario.</div>
+                    <div class="form-actions">
+                        <a class="btn btn-outline-angur" th:href="@{/productos}">Cancelar</a>
+                        <button class="btn btn-angur-primary" type="submit">Guardar producto</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"
+        integrity="sha384-LQEA4IZxGP7MWId6cFA9J2oCbyFK/m+YL1/9wezU+WaoDlZ9jlukORIpanV9auoZ"
+        crossorigin="anonymous"></script>
+</body>
+</html>

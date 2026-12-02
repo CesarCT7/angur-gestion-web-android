@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle})}"></head>
+<body class="app-page">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+        <div class="content-wrap">
+            <section class="page-heading">
+                <h1>Ventas</h1>
+                <a class="btn btn-angur-primary" th:if="${canManageSales}" th:href="@{/cotizaciones/nueva}">Crear cotización</a>
+            </section>
+            <div class="alert alert-success" role="status" th:if="${successMessage != null or issuedQuoteId != null}">
+                <span th:if="${successMessage}" th:text="${successMessage}"></span>
+                <a class="alert-link ms-2" th:if="${issuedQuoteId != null}"
+                   th:href="@{/cotizaciones/{id}/imprimir(id=${issuedQuoteId})}" target="_blank" rel="noopener">Imprimir cotización</a>
+            </div>
+            <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <section class="panel-card catalog-panel">
+                <div class="panel-heading catalog-toolbar">
+                    <form class="search-form" method="get" th:action="@{/ventas}">
+                        <input class="form-control" name="q" th:value="${search}" placeholder="Folio o producto" aria-label="Buscar venta">
+                        <select class="form-select" name="estado" aria-label="Filtrar ventas por estado">
+                            <option value="REGISTRADA" th:selected="${statusFilter == 'REGISTRADA'}">Registradas</option>
+                            <option value="CANCELADA" th:selected="${statusFilter == 'CANCELADA'}">Canceladas</option>
+                            <option value="TODAS" th:selected="${statusFilter == 'TODAS'}">Todas</option>
+                        </select>
+                        <button class="btn btn-outline-angur" type="submit">Filtrar</button>
+                    </form>
+                </div>
+                <div class="table-responsive" th:if="${!sales.isEmpty()}">
+                    <table class="table align-middle data-table">
+                        <thead><tr>
+                            <th>Folio</th><th>Fecha</th><th>Cliente</th>
+                            <th th:if="${signedInRoleCode == 'ADMINISTRADOR' or signedInRoleCode == 'SUPERVISOR_VENTAS'}">Vendedor</th>
+                            <th>Cotización</th><th>Observaciones</th><th>Total</th><th>Estado</th><th>Acciones</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr th:each="sale : ${sales}">
+                                <td><a th:href="@{/ventas/{id}(id=${sale.id})}" th:text="${'#' + sale.id}"></a></td>
+                                <td th:text="${sale.date}"></td>
+                                <td th:text="${sale.clientName}"></td>
+                                <td th:if="${signedInRoleCode == 'ADMINISTRADOR' or signedInRoleCode == 'SUPERVISOR_VENTAS'}"
+                                    th:text="${sale.sellerName}"></td>
+                                <td>
+                                    <a th:if="${sale.quoteId != null}" th:href="@{/cotizaciones/{id}(id=${sale.quoteId})}" th:text="${'#' + sale.quoteId}"></a>
+                                    <span th:if="${sale.quoteId == null}">—</span>
+                                </td>
+                                <td class="sale-observations" th:text="${#strings.isEmpty(sale.observations) ? '—' : sale.observations}"></td>
+                                <td th:text="${'$' + #numbers.formatDecimal(sale.total,1,'COMMA',2,'POINT')}"></td>
+                                <td><span class="status-pill" th:classappend="${sale.status.name() == 'REGISTRADA'} ? 'status-available' : 'status-inactive'"
+                                          th:text="${sale.status.label}"></span></td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2" th:if="${canManageSales and sale.status.name() == 'REGISTRADA'}">
+                                        <a class="btn btn-sm btn-outline-angur" th:href="@{/ventas/{id}/modificar(id=${sale.id})}">Modificar</a>
+                                        <a class="btn btn-sm btn-outline-danger-soft" th:href="@{/ventas/{id}/eliminar(id=${sale.id})}">Eliminar</a>
+                                    </div>
+                                    <a th:unless="${canManageSales and sale.status.name() == 'REGISTRADA'}"
+                                       th:href="@{/ventas/{id}(id=${sale.id})}">Ver detalle</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mb-0" th:if="${sales.isEmpty()}">No hay ventas para mostrar.</p>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

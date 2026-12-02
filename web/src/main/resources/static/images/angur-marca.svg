@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" role="img" aria-label="Angur Gestión">
+<defs><linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f6e8c8"/><stop offset=".32" stop-color="#d7c098"/><stop offset=".63" stop-color="#a9916d"/><stop offset="1" stop-color="#e8d7b4"/></linearGradient><linearGradient id="edge" x2="0" y2="1"><stop stop-color="#fff7df"/><stop offset="1" stop-color="#756b58"/></linearGradient></defs>
+<path fill="url(#gold)" stroke="url(#edge)" stroke-width="1.4" d="M5 170 L74 12 L94 12 L153 143 C135 143 123 136 117 122 L82 41 L57 101 L104 101 L110 116 L51 116 L28 170 Z"/>
+<path fill="url(#gold)" stroke="url(#edge)" stroke-width="1.4" d="M95 12 L140 12 C176 12 199 29 207 66 L186 66 C180 43 164 30 140 30 L104 30 Z M135 82 L211 82 C212 140 180 173 137 173 C110 173 87 160 74 137 L96 137 C107 148 120 154 136 154 C165 154 185 134 190 101 L143 101 Z"/>
+</svg>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle})}"></head>
+<body class="app-page">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+        <div class="content-wrap">
+            <section class="page-heading">
+                <div>
+                    <h1 th:text="${pageTitle}">Modificar venta</h1>
+                    <p class="page-subtitle">Al guardar se actualizan el total y las existencias.</p>
+                </div>
+                <a class="btn btn-outline-angur" th:href="@{/ventas}">Volver</a>
+            </section>
+            <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <section class="panel-card">
+                <form method="post" th:action="@{/ventas/{id}/modificar(id=${sale.id})}" th:object="${form}">
+                    <input type="hidden" th:field="*{version}">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead><tr><th>Producto</th><th style="width:160px">Cantidad</th><th style="width:130px">Acción</th></tr></thead>
+                            <tbody id="sale-edit-lines">
+                                <tr th:each="item, stat : *{items}">
+                                    <td><select class="form-select" aria-label="Producto" required
+                                                th:field="*{items[__${stat.index}__].productId}">
+                                        <option value="">Selecciona producto</option>
+                                        <option th:each="product : ${products}" th:value="${product.id}"
+                                                th:text="${product.code + ' · ' + product.name + ' · $' + #numbers.formatDecimal(product.salePrice,1,'COMMA',2,'POINT')}"></option>
+                                    </select></td>
+                                    <td><input class="form-control" aria-label="Cantidad" type="number" min="1" max="4294967295"
+                                               required th:field="*{items[__${stat.index}__].quantity}"></td>
+                                    <td><button class="btn btn-sm btn-outline-danger-soft remove-line" type="button">Quitar</button></td>
+                                </tr>
+                            </tbody>
+                            <tbody>
+                                <tr th:each="line : ${sale.lines}" th:if="${line.productId == null}">
+                                    <td th:text="${line.code + ' · ' + line.productName}"></td>
+                                    <td th:text="${line.quantity}"></td>
+                                    <td>Partida histórica</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <template id="sale-edit-row">
+                        <tr>
+                            <td><select class="form-select" aria-label="Producto" required>
+                                <option value="">Selecciona producto</option>
+                                <option th:each="product : ${products}" th:value="${product.id}"
+                                        th:text="${product.code + ' · ' + product.name + ' · $' + #numbers.formatDecimal(product.salePrice,1,'COMMA',2,'POINT')}"></option>
+                            </select></td>
+                            <td><input class="form-control" aria-label="Cantidad" type="number" min="1"
+                                       max="4294967295" required></td>
+                            <td><button class="btn btn-sm btn-outline-danger-soft remove-line" type="button">Quitar</button></td>
+                        </tr>
+                    </template>
+                    <button class="btn btn-outline-angur" id="sale-edit-add" th:if="${!products.isEmpty()}" type="button">Agregar producto</button>
+                    <div class="d-flex justify-content-end flex-wrap gap-2 mt-3">
+                        <a class="btn btn-outline-angur" th:if="${sale.quoteId != null}" th:href="@{/cotizaciones/{id}/imprimir(id=${sale.quoteId})}" target="_blank" rel="noopener">Imprimir cotización guardada</a>
+                        <a class="btn btn-outline-angur" th:href="@{/ventas}">Cancelar</a>
+                        <button class="btn btn-angur-primary" type="submit">Guardar cambios</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/sale-edit.js}"></script>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

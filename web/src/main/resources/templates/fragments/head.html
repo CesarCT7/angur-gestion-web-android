@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script defer th:src="@{/js/auth.js}"></script>
+    <meta name="theme-color" content="#173f40">
+    <title th:text="${title} + ' · Angur Gestión'">Angur Gestión</title>
+    <link th:href="@{/vendor/bootstrap/bootstrap.min.css}"
+          rel="stylesheet"
+          integrity="sha384-vt87vjrIEEfJX9vGHpIbioSQQd3ud5HqwGyQHSsaDskGhAqu+OkhhJ74Hn+PQilp"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/angur.css}">
+</head>
+</html>

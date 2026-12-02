@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+def server = providers.gradleProperty('angurServidor').orElse('').get()
+if (server) {
+    def uri = new URI(server)
+    if (uri.scheme != 'https' || !uri.host || uri.userInfo || uri.query || uri.fragment || !(uri.path in ['', '/'])) {
+        throw new GradleException('angurServidor debe ser el origen HTTPS de Angur Gestión.')
+    }
+    server = 'https://' + uri.rawAuthority
+}
+android {
+    namespace 'mx.velian.angur'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'mx.velian.angur'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'SERVIDOR', '"' + server + '"'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.dev'
+            buildConfigField 'String', 'SERVIDOR', '"' + (server ?: 'http://10.0.2.2:18082') + '"'
+        }
+    }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle})}"></head>
+<body class="app-page">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+        <div class="content-wrap">
+            <section class="page-heading">
+                <h1 th:text="${pageTitle}">Eliminar venta</h1>
+            </section>
+            <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <section class="panel-card">
+                <p>¿Quieres eliminar esta venta del listado de ventas registradas?</p>
+                <p>La venta quedará en el historial como cancelada y se devolverán al inventario las unidades de los productos que siguen en el catálogo.</p>
+                <p><strong>Total de la venta</strong> <span th:text="${'$' + #numbers.formatDecimal(sale.total,1,'COMMA',2,'POINT')}"></span></p>
+                <form method="post" th:action="@{/ventas/{id}/eliminar(id=${sale.id})}" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" name="version" th:value="${sale.editVersion()}">
+                    <a class="btn btn-outline-angur" th:href="@{/ventas}">Volver</a>
+                    <button class="btn btn-outline-danger-soft" type="submit">Eliminar venta</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

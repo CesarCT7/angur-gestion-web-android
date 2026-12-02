@@ -1,0 +1,17 @@
+<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/head :: head(${pageTitle})}"></head><body class="app-page"><div class="app-shell"><aside th:replace="~{fragments/sidebar :: sidebar}"></aside><main class="main-content"><header th:replace="~{fragments/topbar :: topbar}"></header><div class="content-wrap"><section class="page-heading"><div><p class="eyebrow">Relación comercial</p><h1>Nueva cotización</h1><p class="page-subtitle">Al emitir la cotización se registra la venta y se descuentan las existencias.</p></div><a class="btn btn-outline-angur" th:href="@{/ventas}">Volver</a></section>
+
+<div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div><section class="panel-card"><form method="post" th:action="@{/cotizaciones/nueva}" th:object="${form}" class="form-grid">
+<input type="hidden" th:field="*{operationKey}">
+<div class="mb-3"><label class="form-label" for="recipient">Nombre del cliente</label><input class="form-control" id="recipient" th:field="*{recipient}" maxlength="120" placeholder="Opcional: se asignará un código automático"><div class="field-error" th:errors="*{recipient}"></div></div>
+<div class="mb-3"><label class="form-label" for="observations">Observaciones (opcional)</label><textarea class="form-control" id="observations" rows="2" th:field="*{observations}" maxlength="1000"></textarea><div class="text-danger" th:errors="*{observations}"></div></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Producto</th><th style="width:150px">Cantidad</th><th style="width:170px">Precio unitario sin IVA</th><th style="width:130px">Acción</th></tr></thead><tbody id="quote-lines"><tr th:each="line,stat : *{items}" class="quote-line"><td><select class="form-select product-select" th:field="*{items[__${stat.index}__].productId}" required><option value="">Selecciona producto</option><option th:each="p : ${products}" th:value="${p.id}" th:attr="data-price=${p.salePrice}" th:text="${p.code + ' · ' + p.name}">Producto</option></select></td><td><input class="form-control" type="number" min="1" max="4294967295" required th:field="*{items[__${stat.index}__].quantity}"></td><td class="price-cell">—</td><td><button class="btn btn-sm btn-outline-danger-soft remove-line" type="button">Quitar</button></td></tr></tbody></table></div><button class="btn btn-outline-angur" type="button" id="add-line">Agregar producto</button><p class="text-danger" th:errors="*{items}"></p><div class="d-flex justify-content-end mt-3">
+    <dl class="row mb-0 text-end" id="quote-totals" th:attr="data-iva-percent=${ivaRatePercent}" aria-live="polite">
+        <dt class="col-7">Subtotal sin IVA</dt>
+        <dd class="col-5" id="quote-subtotal">$0.00</dd>
+        <dt class="col-7" th:text="${'IVA (' + ivaRatePercent + '%)'}">IVA</dt>
+        <dd class="col-5" id="quote-tax">$0.00</dd>
+        <dt class="col-7">Total con IVA</dt>
+        <dd class="col-5 fw-bold" id="quote-total">$0.00</dd>
+    </dl>
+</div><div class="d-flex justify-content-end gap-2 mt-3"><a class="btn btn-outline-angur" th:href="@{/ventas}">Cancelar</a><button class="btn btn-outline-angur" type="submit" name="accion" value="guardar">Guardar</button><button class="btn btn-angur-primary" type="submit" name="accion" value="imprimir">Guardar e imprimir</button></div></form></section></div></main></div>
+<script th:src="@{/js/quotation.js}"></script><script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script></body></html>

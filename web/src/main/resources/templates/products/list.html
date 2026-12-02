@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle})}"></head>
+<body class="app-page">
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+        <div class="content-wrap">
+            <section class="page-heading">
+                <div>
+                    <p class="eyebrow">Catálogo</p>
+                    <h1 th:text="${archived} ? 'Productos archivados' : 'Productos e inventario'">Productos e inventario</h1>
+                    <p class="page-subtitle" th:text="${archived} ? 'Restaura un producto o elimínalo definitivamente.' : 'Consulta productos, costos autorizados y existencias actuales.'">Consulta productos, costos autorizados y existencias actuales.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-angur" th:if="${canManageProducts and !archived}" th:href="@{/productos/archivados}">Ver archivados</a>
+                    <a class="btn btn-outline-angur" th:if="${canManageProducts and archived}" th:href="@{/productos}">Volver al catálogo</a>
+                    <a class="btn btn-angur-primary" th:if="${canManageProducts and !archived}" th:href="@{/productos/nuevo}">Nuevo producto</a>
+                </div>
+            </section>
+
+            <div class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <div class="alert alert-info" role="status" th:if="${param.notFound}">El producto ya no está disponible.</div>
+
+            <section class="panel-card catalog-panel" aria-labelledby="catalog-title">
+                <div class="panel-heading catalog-toolbar">
+                    <div>
+                        <p class="eyebrow">Listado</p>
+                        <h2 id="catalog-title" th:text="${archived} ? 'Archivo' : 'Catálogo de productos'">Catálogo de productos</h2>
+                    </div>
+                    <form class="search-form" method="get" th:action="@{/productos}" role="search">
+                        <label class="visually-hidden" for="search-products">Buscar por código o nombre</label>
+                        <input class="form-control" id="search-products" name="q" th:value="${search}" type="search" placeholder="Buscar producto">
+                        <button class="btn btn-outline-angur" type="submit">Buscar</button>
+                    </form>
+                </div>
+
+                <div class="table-responsive" th:if="${!products.isEmpty()}">
+                    <table class="table align-middle data-table product-table">
+                        <caption class="visually-hidden">Productos y existencias de Angur Gestión</caption>
+                        <thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col" th:if="${canViewCost}">Costo</th><th scope="col">Precio de venta</th><th scope="col">Existencia</th><th scope="col">Estado</th><th scope="col" th:if="${canManageProducts}">Acciones</th></tr></thead>
+                        <tbody>
+                        <tr th:each="product : ${products}">
+                            <td><span class="code-label" th:text="${product.code}">SKU</span></td>
+                            <td>
+                                <strong th:text="${product.name}">Nombre</strong>
+                                <span class="table-secondary-line" th:if="${product.description != null and !product.description.isBlank()}" th:text="${product.description}">Descripción</span>
+                            </td>
+                            <td th:if="${canViewCost}" th:text="${'$' + #numbers.formatDecimal(product.cost, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td th:text="${'$' + #numbers.formatDecimal(product.salePrice, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td th:text="${#numbers.formatInteger(product.stock, 1, 'COMMA')}">0</td>
+                            <td>
+                                <span class="status-pill" th:if="${!archived}" th:classappend="${product.stock > 0} ? ' status-available' : ' status-empty'" th:text="${product.availabilityLabel}">Disponible</span>
+                                <span class="status-pill status-inactive" th:if="${archived}">Archivado</span>
+                            </td>
+                            <td class="actions-cell" th:if="${canManageProducts}">
+                                <th:block th:if="${!archived}">
+                                    <a class="btn btn-sm btn-outline-angur" th:href="@{/productos/{id}/editar(id=${product.id})}">Editar</a>
+                                    <form th:action="@{/productos/{id}/desactivar(id=${product.id})}" method="post" onsubmit="return confirm('¿Eliminar este producto? Si tiene historial o existencia, se archivará; si no, se borrará definitivamente.');">
+                                        <button class="btn btn-sm btn-outline-danger-soft" type="submit">Eliminar</button>
+                                    </form>
+                                </th:block>
+                                <th:block th:if="${archived}">
+                                    <form th:action="@{/productos/{id}/restaurar(id=${product.id})}" method="post">
+                                        <button class="btn btn-sm btn-outline-angur" type="submit">Restaurar</button>
+                                    </form>
+                                    <form th:action="@{/productos/{id}/eliminar-definitivamente(id=${product.id})}" method="post" onsubmit="return confirm('¿Eliminar definitivamente este producto? No podrá restaurarse y se quitará su existencia actual. Las partidas y movimientos históricos se conservarán.');">
+                                        <button class="btn btn-sm btn-outline-danger-soft" type="submit">Eliminar definitivamente</button>
+                                    </form>
+                                </th:block>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${products.isEmpty()}">
+                    <span class="empty-state-mark" aria-hidden="true">PR</span>
+                    <h3 th:text="${search != null and !search.isBlank()} ? 'No encontramos coincidencias' : (${archived} ? 'No hay productos archivados' : 'Aún no hay productos')">Aún no hay productos</h3>
+                    <p th:if="${(search == null or search.isBlank()) and !archived}">Los productos que registres aparecerán aquí. La existencia inicial será cero y se actualizará con movimientos de inventario.</p>
+                    <p th:if="${(search == null or search.isBlank()) and archived}">Los productos archivados aparecerán aquí. Puedes restaurarlos o eliminarlos definitivamente.</p>
+                    <p th:if="${search != null and !search.isBlank()}">Prueba con otro código o nombre.</p>
+                    <a class="btn btn-angur-primary" th:if="${canManageProducts and (search == null or search.isBlank())}" th:href="@{/productos/nuevo}">Registrar primer producto</a>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"
+        integrity="sha384-LQEA4IZxGP7MWId6cFA9J2oCbyFK/m+YL1/9wezU+WaoDlZ9jlukORIpanV9auoZ"
+        crossorigin="anonymous"></script>
+</body>
+</html>
